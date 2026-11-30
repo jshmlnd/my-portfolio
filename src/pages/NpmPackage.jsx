@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Copy, Check, ExternalLink, Package, Box, Layers, Cpu, Database, Terminal, FileCode2, Globe, RefreshCw, Clock } from 'lucide-react';
+import { Copy, Check, ExternalLink, Package, Box, Layers, Cpu, FileCode2, Globe, RefreshCw, Clock } from 'lucide-react';
 import { siNpm, siGithub } from 'simple-icons';
 import { useReveal } from '../hooks/useReveal';
 import { reportClientError } from '../utils/reportClientError';
@@ -19,19 +19,6 @@ const highlight = (code) =>
     return <span key={i} className={cls}>{t}</span>;
   });
 
-const SCRAPER_CONFIG = `// api.config.js
-module.exports = {
-  name: 'myShopAPI',
-  sourceUrl: 'https://quotes.toscrape.com',
-  endpoints: [
-    {
-      method: 'GET', path: '/quotes',
-      selector: '.quote',
-      fields: { text: '.text', author: '.author' }
-    }
-  ]
-}`;
-
 const ZJKM_UI_USAGE = `import { ShimmerButton } from "zjkm-ui/shimmer-button";
 import { Toaster, toast } from "zjkm-ui/toaster";
 
@@ -48,22 +35,6 @@ export function Cta() {
 
 // Hand-written content per package; anything not listed falls back to the registry README.
 const SHOWCASE = {
-  '@zjkm666/scraperapi': {
-    commands: ['npm i @zjkm666/scraperapi', 'npx @zjkm666/scraperapi myShopAPI https://quotes.toscrape.com'],
-    hint: 'Scaffold via npx or call createScraperAPI() from code.',
-    features: [
-      { icon: Terminal, title: 'CLI Scaffolder', desc: 'npx → Express project in seconds' },
-      { icon: Layers, title: 'Declarative', desc: 'CSS selectors + buildUrl' },
-      { icon: Cpu, title: 'Playwright', desc: 'JS-rendered SPA support' },
-      { icon: Database, title: 'Cache', desc: 'node-cache per-endpoint' },
-    ],
-    code: { title: 'api.config.js — declarative endpoints', file: 'api.config.js', source: SCRAPER_CONFIG },
-    extra: {
-      title: 'Library usage',
-      source: "const { createScraperAPI } = require('@zjkm666/scraperapi');\nconst app = createScraperAPI({ name, sourceUrl, endpoints });\napp.listen(3000);",
-    },
-    note: ['Generated structure:', 'api.config.js · server.js · scraper.js'],
-  },
   'zjkm-ui': {
     commands: ['npm i zjkm-ui'],
     hint: 'Import each component from its own path, e.g. zjkm-ui/shimmer-button.',
@@ -112,7 +83,7 @@ const NpmPackage = () => {
       const res = await fetch(NPM_REGISTRY_PACKAGES, { signal: controller.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
-      setPackages(json.data?.packages || json.packages || []);
+      setPackages((json.data?.packages || json.packages || []).filter((pkg) => pkg.name !== '@zjkm666/scraperapi'));
       setLastFetched(new Date());
     } catch (err) {
       if (err.name !== 'AbortError') {
@@ -142,11 +113,11 @@ const NpmPackage = () => {
 
   const pkg = packages.find((p) => p.name === selectedName) || packages[0];
   const displayPkg = pkg || {
-    name: '@zjkm666/scraperapi',
-    version: '1.0.1',
-    description: 'Generate a customizable Express scraping API from any URL — just name it and point it.',
-    keywords: ['scraper', 'api', 'express', 'cheerio', 'playwright', 'generator'],
-    links: { npm: 'https://www.npmjs.com/package/@zjkm666/scraperapi', repository: 'https://github.com/jshmlnd/zjkm666-package' },
+    name: 'zjkm-ui',
+    version: '0.1.1',
+    description: 'Animated React components, one file each, yours to edit.',
+    keywords: ['react', 'components', 'ui'],
+    links: { npm: 'https://www.npmjs.com/package/zjkm-ui', homepage: 'https://ui.zjkm.tech' },
     date: new Date().toISOString(),
   };
   const detail = details[displayPkg.name];
@@ -200,7 +171,7 @@ const NpmPackage = () => {
               Install. <span className="text-zinc-500">Configure. </span>
             Deploy.</h2>
             <p className="max-w-[560px] text-[14px] leading-6 text-zinc-400">
-              Packages I publish on npm: a CLI that scaffolds Express scraping APIs, and a library of animated React components. Pick one to see how it installs and works.
+              Packages I publish on npm: a library of animated React components. Pick one to see how it installs and works.
             </p>
           </div>
           <div className="hidden sm:inline-flex self-start lg:self-auto items-center gap-2 rounded-full border border-[#27272a] bg-[#0f0f10] px-3 py-1.5 font-mono text-[11px] tracking-wide text-zinc-500">
